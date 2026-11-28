@@ -152,6 +152,31 @@ describe('SpeedFader', () => {
     expect(m.readout().textContent).toBe('100%')
   })
 
+  it('moves the fill along an in-progress ramp', () => {
+    const raf: FrameRequestCallback[] = []
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => raf.push(cb))
+    vi.stubGlobal('cancelAnimationFrame', () => {})
+    try {
+      let t = 1000
+      vi.spyOn(performance, 'now').mockImplementation(() => t)
+      const m = mount(makeView({ motion: { live: false, speed: 1, ramp: { from: 1, to: 0, durationMs: 1000, remainingMs: 1000 }, ramping: true } }))
+      const fill = () => parseFloat((m.fader.querySelector('#fil') as HTMLElement).style.height)
+      const frame = () => act(() => raf.splice(0).forEach((cb) => cb(t)))
+      frame()
+      const start = fill()
+      expect(start).toBeCloseTo(80, 0)
+      t = 1500
+      frame()
+      expect(fill()).toBeCloseTo(40, 0) // half way: 50%
+      t = 2000
+      frame()
+      expect(fill()).toBeCloseTo(0, 0)
+      expect(m.readout().textContent).toBe('0%')
+    } finally {
+      vi.unstubAllGlobals()
+      vi.restoreAllMocks()
+    }
+  })
   it('reads out 0%, 100%, amber over 100, and a left arrow backwards', () => {
     const m = mount(PAUSED())
     expect(m.readout().textContent).toBe('0%')
