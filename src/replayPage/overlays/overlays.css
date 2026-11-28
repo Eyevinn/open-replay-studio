@@ -1,13 +1,18 @@
 /* The replay page's shared overlays and small controls (#2). The overlays render through a portal on document.body,
    outside .rp, so `.rp-ov` is their own root: it carries the tokens (set with .rp in replayPage.css) and the base look.
    The controls (.rp-tag, .pchip, ...) are used both on the page (.rp) and inside the pop-up box (.rp-ov), so each rule
-   names both. The chip is `.rp-tag`, not `.tag`: Studio's global `.tag` would leak into it (as `.rp-pill` for `.pill`). */
+   names both. The chip is `.rp-tag`, not `.tag`: Studio's global `.tag` would leak into it (as `.rp-pill` for `.pill`),
+   and the dialog's button row is `.rp-row`, not `.row` (Studio's `.row` adds padding and a top border). */
 .rp-ov{font:14px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text)}
 .rp-ov *{box-sizing:border-box}
 .rp-ov button{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:7px 12px;cursor:pointer;white-space:nowrap;display:inline-block}
 .rp-ov button:disabled{opacity:.35;cursor:default}
 .rp-ov button:hover:not(:disabled){border-color:#666}
-.rp-ov input,.rp-ov select{font:inherit;color:var(--text);background:#151515;border:1px solid var(--line2);border-radius:8px;padding:6px 9px}
+.rp-ov button{gap:0;align-items:normal}
+/* Studio's `input[type=text]`, `select` and their :hover (ui.css) match as specifically as `.rp-ov input`, so the
+   :not() raises ours above them, and the :hover rule keeps Studio's hover border off. */
+.rp-ov input:not([type="checkbox"]),.rp-ov select:not([multiple]){font:inherit;color:var(--text);background:#151515;border:1px solid var(--line2);border-radius:8px;padding:6px 9px;min-width:auto}
+.rp-ov input:not([type="checkbox"]):hover,.rp-ov select:not([multiple]):hover{border-color:var(--line2)}
 
 /* toast */
 .rp-ov .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2a2a2a;border:1px solid var(--line2);padding:9px 16px;border-radius:9px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40}
@@ -20,7 +25,7 @@
 .rp-ov .dlg h3{margin:0 0 6px;font-size:17px;font-weight:600}
 .rp-ov .dlg p{margin:0 0 14px;color:var(--dim,#a0a0a0);font-size:14px}
 .rp-ov .dlg input{width:100%;margin-bottom:14px}
-.rp-ov .dlg .row{display:flex;justify-content:flex-end;gap:10px}
+.rp-ov .dlg .rp-row{display:flex;justify-content:flex-end;gap:10px}
 .rp-ov .dlg .ok{background:var(--teal);border-color:var(--teal);color:var(--tealText);font-weight:600}
 .rp-ov .dlg .ok.danger{background:var(--red);border-color:var(--red);color:#fff}
 .rp-ov .dlg .mbox input{margin:0}
@@ -44,7 +49,7 @@
 :is(.rp,.rp-ov) .pchip.pl{border-radius:7px}
 :is(.rp,.rp-ov) .pchip.pl.on{background:#1ec8c833;color:var(--text);border-color:var(--teal)}
 :is(.rp,.rp-ov) .pchip.add{border-style:dashed;background:none;color:var(--dim)}
-:is(.rp,.rp-ov) input.padd{width:150px;font-size:13px;padding:3px 9px;border-radius:999px;border-color:var(--teal)}
+:is(.rp,.rp-ov) input.padd,:is(.rp,.rp-ov) input.padd:hover{width:150px;font-size:13px;padding:3px 9px;border-radius:999px;border-color:var(--teal)}
 
 /* switch */
 :is(.rp,.rp-ov) .sw{position:relative;display:block;width:38px;height:22px;border-radius:999px;background:#444;cursor:pointer;border:none;padding:0;flex:0 0 auto}

@@ -67,7 +67,7 @@ export function ReplayPage({ title, client }: { title: string; client: ReplayV3C
           </section>
         </main>
       </div>
-    <OverlayHost />
+      <OverlayHost />
     </>
   )
 }

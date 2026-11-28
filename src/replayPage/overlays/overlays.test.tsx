@@ -388,6 +388,18 @@ describe('right-click menu', () => {
   })
 })
 
+describe('Studio class collisions', () => {
+  it('the dialog button row does not carry the global `row` class', () => {
+    const { container } = render(<OverlayHost />)
+    act(() => {
+      ask({ title: 'Delete?' }, () => {})
+    })
+    const ok = container.querySelector('.ok') ?? document.querySelector('.ok')
+    expect(ok?.parentElement?.classList.contains('rp-row')).toBe(true)
+    expect(ok?.parentElement?.classList.contains('row')).toBe(false)
+  })
+})
+
 describe('the browser dialogs', () => {
   it('alert, confirm and prompt are never called by the overlays', () => {
     render(<OverlayHost />)

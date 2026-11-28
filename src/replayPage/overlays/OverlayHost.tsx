@@ -96,7 +96,7 @@ function AskDialog({ layer }: { layer: Extract<Layer, { kind: 'ask' }> }) {
         <h3>{opts.title}</h3>
         {opts.text && <p>{opts.text}</p>}
         {opts.input && <input ref={input} defaultValue={opts.value ?? ''} aria-label={opts.title} />}
-        <div className="row">
+        <div className="rp-row">
           <button type="button" onClick={cancelLayer}>
             Cancel
           </button>
