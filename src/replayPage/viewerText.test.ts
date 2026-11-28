@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { angleText, clipTagText, lenOf, liveTagText, stateText } from './viewerText'
+import { angleText, clipTagText, lenOf, liveTagText } from './viewerText'
 
 const base = { live: false, speed: 0, behindMs: 3000, clip: false, cued: false }
 
@@ -29,15 +29,6 @@ describe('the live tag', () => {
   it('leaves the distance out while it is unknown, and the tag out while nothing is known', () => {
     expect(liveTagText({ ...base, behindMs: null })).toBe('Paused')
     expect(liveTagText({ ...base, live: null, speed: null })).toBeNull()
-  })
-})
-
-describe('the state pill', () => {
-  it('names Live, Replay, Playing clip and Paused', () => {
-    expect(stateText({ live: true, speed: 1, clip: false })).toBe('Live')
-    expect(stateText({ live: false, speed: 1, clip: false })).toBe('Replay')
-    expect(stateText({ live: false, speed: 1, clip: true })).toBe('Playing clip')
-    expect(stateText({ live: false, speed: 0, clip: true })).toBe('Paused')
   })
 })
 

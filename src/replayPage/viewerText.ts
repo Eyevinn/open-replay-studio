@@ -38,11 +38,6 @@ export function liveTagText(i: TagInput): string | null {
   return i.behindMs === null ? what : `${what} · −${lenOf(i.behindMs / 1000)}`
 }
 
-/** The small pill in the panel header: `Live`, `Replay`, `Playing clip` or `Paused`. */
-export function stateText(i: Pick<TagInput, 'live' | 'speed' | 'clip'>): string {
-  return i.live === true ? 'Live' : isPlaying(i.speed) ? (i.clip ? 'Playing clip' : 'Replay') : 'Paused'
-}
-
 /** `Angle: Camera 2 – 0.50x`: one decimal for a whole factor (`1.0x`, `-1.0x`), two otherwise. An en dash before the speed. */
 export function angleText(name: string | null, speed: number): string {
   const pct = Math.round(speed * 100)

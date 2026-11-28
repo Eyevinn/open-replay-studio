@@ -1,7 +1,5 @@
 /* The Live / program viewer (#3), from docs/design/openreplaymock.html. Class names that Studio also uses globally
-   (.live, .tc, .sw, .vol, .pill ...) carry an rp- prefix; everything sits under .rp. */
-.rp .rp-state{font-size:13px;padding:4px 11px;border-radius:7px}
-.rp .rp-state.off{color:var(--amber);border-color:#ffc53166}
+   (.live, .tc, .vol, .pill ...) carry an rp- prefix; everything sits under .rp. */
 .rp .rp-viewer{display:flex;position:relative}
 .rp .rp-vleft{width:96px;flex:0 0 auto;padding:10px;background:#0c0c0c;border-radius:8px 0 0 8px;display:flex;flex-direction:column;gap:8px}
 .rp .rp-mtr{display:flex;gap:14px;flex:1;min-height:70px;justify-content:flex-start}
@@ -15,11 +13,6 @@
 .rp .rp-vol{display:flex;align-items:center;gap:6px;font-size:12px;color:#ddd;white-space:nowrap}
 .rp .rp-ljud .ic,.rp .rp-vol .ic{width:20px;height:20px;flex:0 0 auto}
 .rp .rp-vol input{flex:1;min-width:0;width:auto;padding:0;accent-color:#fff;background:none;border:none}
-.rp .rp-sw{position:relative;width:38px;height:22px;border-radius:999px;background:#444;cursor:pointer;border:none;padding:0;flex:0 0 auto}
-.rp .rp-sw::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
-.rp .rp-sw.on{background:var(--teal)}
-.rp .rp-sw.on::after{left:19px}
-.rp .rp-sw:hover:not(:disabled){border:none}
 
 /* the picture: 16:9, its width is set by the fit (layout.ts), which also centres the meters-and-picture pair */
 .rp #vid.rp-vid{position:relative;flex:0 0 auto;align-self:center;margin:0;border-radius:0;overflow:hidden;background:#000}

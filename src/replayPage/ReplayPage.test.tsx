@@ -58,6 +58,6 @@ describe('the replay page header', () => {
   it('has the picture box the fit sizes, and the Output title', () => {
     const { container } = render(<ReplayPage title="G" client={fakeClient(true)} />)
     expect(container.querySelector('#viewer #vid')).toBeTruthy()
-    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Live / program', 'Output'])
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Output')
   })
 })

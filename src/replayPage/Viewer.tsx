@@ -5,7 +5,7 @@ import { timecodeOf } from '../lib/replayV3/ns'
 import type { ReplayView } from '../lib/replayV3/types'
 import { RpIcon, toast } from './overlays'
 import { usePageKeys } from './pageKeys'
-import { angleText, clipTagText, isPlaying, liveTagText, stateText, type ClipInfo, type PlaylistInfo } from './viewerText'
+import { angleText, clipTagText, liveTagText, type ClipInfo, type PlaylistInfo } from './viewerText'
 import { dbToVolume, loadSoundPrefs, MAX_VOLUME_DB, MIN_VOLUME_DB, saveSound, saveVolumeDb } from './viewerPrefs'
 import './viewer.css'
 
@@ -74,11 +74,6 @@ export function Viewer({ client, view, programUrl, angle, clip = null, playlist 
 
   return (
     <>
-      <div className="phead">
-        <h2>Live / program</h2>
-        <span className="sp" />
-        <span className={`rp-pill rp-state${live === true ? '' : ' off'}`}>{stateText({ live, speed, clip: clip !== null })}</span>
-      </div>
       <div className="rp-viewer" id="viewer">
         <div className="rp-vleft">
           <div className="rp-mtr">
@@ -104,7 +99,7 @@ export function Viewer({ client, view, programUrl, angle, clip = null, playlist 
           </div>
           <div className="rp-ljud">
             <RpIcon name="vol" />
-            <button type="button" role="switch" aria-checked={prefs.on} aria-label="Sound" className={`rp-sw${prefs.on ? ' on' : ''}`} title="Sound on/off" onClick={toggleSound} />
+            <button type="button" role="switch" aria-checked={prefs.on} aria-label="Sound" className={`sw${prefs.on ? ' on' : ''}`} title="Sound on/off" onClick={toggleSound} />
           </div>
           <div className="rp-vol">
             <RpIcon name="hp" />
@@ -142,7 +137,7 @@ export function Viewer({ client, view, programUrl, angle, clip = null, playlist 
           </span>
           <span className="rp-angtxt">{angleText(angle, shownSpeed)}</span>
           <button type="button" className="rp-fs" title="Full screen" aria-label="Full screen" onClick={fullscreen}>
-            <RpIcon name="full" size={16} />
+            <RpIcon name="full" size={20} />
           </button>
         </div>
       </div>

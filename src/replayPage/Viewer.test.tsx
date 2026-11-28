@@ -36,15 +36,14 @@ describe('the picture and its tags', () => {
     setup()
     expect(screen.getByTestId('whep').dataset.url).toBe('http://api.test/strom/whep/x')
   })
-  it('shows LIVE in red when live, and the state pill', () => {
+  it('shows LIVE in red when live', () => {
     setup({ motion: { live: true, speed: 1 } })
     expect(screen.getByText('LIVE').className).not.toContain('behind')
-    expect(screen.getByText('Live').className).not.toContain('off')
   })
   it('shows the distance behind live in amber when paused', () => {
-    const { container } = setup()
+    setup()
     expect(screen.getByText('Paused · −00:03').className).toContain('behind')
-    expect(container.querySelector('.rp-state')!.textContent).toBe('Paused')
+    expect(screen.getByText('Paused · −00:03').title).toBe('How far behind live')
   })
   it('prefers the estimate of how far behind', () => {
     const { client } = fakeReplayClient()
@@ -100,10 +99,9 @@ describe('the clip tag', () => {
     expect(screen.getByText('Playlist 1/3 · Goal')).toBeTruthy()
     expect(screen.queryByTitle('Close the clip and stay on this frame (Esc)')).toBeNull()
   })
-  it('calls the playing clip a Clip in the tag and the pill', () => {
-    const { container } = setup({ clip: { name: 'Goal', lengthMs: 4200 }, motion: { speed: -1 } })
+  it('calls the playing clip a Clip in the tag', () => {
+    setup({ clip: { name: 'Goal', lengthMs: 4200 }, motion: { speed: -1 } })
     expect(screen.getByText('Clip ◀ 100% · −00:03')).toBeTruthy()
-    expect(container.querySelector('.rp-state')!.textContent).toBe('Playing clip')
   })
   it('says Cued for a cued clip while paused', () => {
     setup({ cued: true })
@@ -209,5 +207,17 @@ describe('full screen', () => {
     press()
     await Promise.resolve()
     expect(getOverlayState().toast.show).toBe(false)
+  })
+})
+
+describe('the panel', () => {
+  it('has no title row', () => {
+    const { container } = setup()
+    expect(container.querySelector('h2')).toBeNull()
+    expect(container.querySelector('.phead')).toBeNull()
+  })
+  it('uses the shared switch style', () => {
+    setup()
+    expect(screen.getByTitle('Sound on/off').className).toContain('sw')
   })
 })

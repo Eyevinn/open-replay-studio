@@ -6,7 +6,12 @@ import { usePageKeys, type KeyMap } from './pageKeys'
 
 function Keys({ map }: { map: KeyMap }) {
   usePageKeys(map)
-  return <input aria-label="field" />
+  return (
+    <>
+      <input aria-label="field" />
+      <input type="range" aria-label="slider" />
+    </>
+  )
 }
 
 afterEach(() => {
@@ -84,5 +89,52 @@ describe('the page key handler', () => {
     rerender(<Keys map={{ k: two }} />)
     fireEvent.keyDown(document.body, { key: 'k' })
     expect([one.mock.calls.length, two.mock.calls.length]).toEqual([0, 1])
+  })
+
+  it('does not treat a range slider or a checkbox as a text field', () => {
+    const h = vi.fn()
+    const { getByLabelText } = render(<Keys map={{ escape: h, ' ': h }} />)
+    fireEvent.keyDown(getByLabelText('slider'), { key: 'Escape' })
+    fireEvent.keyDown(getByLabelText('slider'), { key: ' ' })
+    expect(h).toHaveBeenCalledTimes(2)
+    const box = document.createElement('input')
+    box.type = 'checkbox'
+    document.body.append(box)
+    fireEvent.keyDown(box, { key: ' ' })
+    box.remove()
+    expect(h).toHaveBeenCalledTimes(3)
+  })
+
+  it('does not fall through to a lower map when a handler returns false', () => {
+    const low = vi.fn()
+    render(<Keys map={{ k: low }} />)
+    render(<Keys map={{ k: () => false }} />)
+    fireEvent.keyDown(document.body, { key: 'k' })
+    expect(low).not.toHaveBeenCalled()
+  })
+
+  it('runs up when a held key is let go, once, and not for a key that was never taken', () => {
+    const down = vi.fn()
+    const up = vi.fn()
+    render(<Keys map={{ k: { down, up } }} />)
+    fireEvent.keyDown(document.body, { key: 'k' })
+    fireEvent.keyDown(document.body, { key: 'k', repeat: true })
+    fireEvent.keyUp(document.body, { key: 'k' })
+    fireEvent.keyUp(document.body, { key: 'k' })
+    fireEvent.keyUp(document.body, { key: 'x' })
+    expect(down).toHaveBeenCalledTimes(2)
+    expect(up).toHaveBeenCalledTimes(1)
+  })
+
+  it('releases every held key when the window loses focus', () => {
+    const upK = vi.fn()
+    const upL = vi.fn()
+    render(<Keys map={{ k: { up: upK }, l: { up: upL } }} />)
+    fireEvent.keyDown(document.body, { key: 'k' })
+    fireEvent.keyDown(document.body, { key: 'l' })
+    window.dispatchEvent(new Event('blur'))
+    expect([upK.mock.calls.length, upL.mock.calls.length]).toEqual([1, 1])
+    fireEvent.keyUp(document.body, { key: 'k' })
+    expect(upK).toHaveBeenCalledTimes(1)
   })
 })
