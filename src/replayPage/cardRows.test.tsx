@@ -21,11 +21,11 @@ vi.mock('../state/store', async () => {
       h.clips = cl().map((c) => (c.id === id ? { ...c, tags } : c))
       bump()
     }),
-    addItem: vf((p: string, clipId: string) => {
+    addItem: vf(async (p: string, clipId: string) => {
       h.playlists = pl().map((x) => (x.id === p ? { ...x, items: [...x.items, { clipId, speed: 1 }] } : x))
       bump()
     }),
-    removeClipFromPlaylist: vf((p: string, clipId: string) => {
+    removeClipFromPlaylist: vf(async (p: string, clipId: string) => {
       h.playlists = pl().map((x) => (x.id === p ? { ...x, items: x.items.filter((i) => i.clipId !== clipId) } : x))
       bump()
     }),
@@ -271,7 +271,27 @@ describe('Playlist row', () => {
     expect(playlists()[0]!.items).toEqual([{ clipId: 'c1', speed: 1 }])
     fireEvent.click(screen.getByText('✓ Replays'))
     expect(A.removeClipFromPlaylist).toHaveBeenCalledWith('p2', 'c1')
-    expect(stop).toHaveBeenCalledWith(expect.objectContaining({ id: 'p2' }))
+    await vi.waitFor(() => expect(stop).toHaveBeenCalledWith(expect.objectContaining({ id: 'p2' })))
+  })
+  it('a refused playlist change shows the error and no Saved flash, for add and for remove', async () => {
+    const f = fakeTags([])
+    show(f.store)
+    A.addItem!.mockRejectedValueOnce(new Error('down'))
+    fireEvent.click(screen.getByText('Highlights'))
+    await vi.waitFor(() => expect(getOverlayState().toast.text).toBe('Could not save the clip: down'))
+    resetOverlays()
+    A.removeClipFromPlaylist!.mockRejectedValueOnce(new Error('nope'))
+    fireEvent.click(screen.getByText('✓ Replays'))
+    await vi.waitFor(() => expect(getOverlayState().toast.text).toBe('Could not save the clip: nope'))
+    expect(onSaved).not.toHaveBeenCalled()
+  })
+  it('a refused "+ Playlist" shows the error, no arrow toast and no flash', async () => {
+    A.addItem!.mockRejectedValueOnce(new Error('down'))
+    const input = await open()
+    fireEvent.change(input, { target: { value: 'Highlights' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    await vi.waitFor(() => expect(getOverlayState().toast.text).toBe('Could not save the clip: down'))
+    expect(onSaved).not.toHaveBeenCalled()
   })
   it('"+ Playlist" matches an existing name without regard to case', async () => {
     const input = await open()
@@ -280,7 +300,7 @@ describe('Playlist row', () => {
     expect(A.createPlaylist).not.toHaveBeenCalled()
     expect(A.addItem).toHaveBeenCalledWith('p1', 'c1')
     expect(playlists()[0]!.items[0]!.speed).toBe(1)
-    expect(getOverlayState().toast.text).toBe('Clip 1 → Highlights')
+    await vi.waitFor(() => expect(getOverlayState().toast.text).toBe('Clip 1 → Highlights'))
     expect(onSaved).toHaveBeenCalled()
   })
   it('"+ Playlist" with a new name makes the playlist and puts the clip in it', async () => {
@@ -289,7 +309,7 @@ describe('Playlist row', () => {
     fireEvent.keyDown(input, { key: 'Enter' })
     expect(A.createPlaylist).toHaveBeenCalledWith('Best of')
     expect(A.addItem).toHaveBeenCalledWith('pl-Best of', 'c1')
-    expect(getOverlayState().toast.text).toBe('Clip 1 → Best of')
+    await vi.waitFor(() => expect(getOverlayState().toast.text).toBe('Clip 1 → Best of'))
   })
   it('Enter with nothing, Esc and clicking away add nothing', async () => {
     let input = await open()

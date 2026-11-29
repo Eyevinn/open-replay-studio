@@ -86,18 +86,15 @@ export function CardRows({ clip, tagStore, fixed, onSaved, hooks }: { clip: Clip
   const inList = (p: Playlist) => p.items.some((i) => i.clipId === clip.id)
   const togglePlaylist = (p: Playlist) => {
     if (inList(p)) {
-      actions.removeClipFromPlaylist(p.id, clip.id)
-      hooks.onPlaylistLeave?.(p)
-    } else actions.addItem(p.id, clip.id) // speed 1: an entry starts at 100 % (ADR-0004)
-    onSaved()
+      void saved(actions.removeClipFromPlaylist(p.id, clip.id).then(() => hooks.onPlaylistLeave?.(p)))
+    } else void saved(actions.addItem(p.id, clip.id)) // speed 1: an entry starts at 100 % (ADR-0004)
   }
   const addPlaylist = (text: string) => {
     const existing = playlists.find((p) => p.name.toLowerCase() === text.toLowerCase())
-    let id = existing?.id
-    if (!existing) id = actions.createPlaylist(text)
-    if (!existing || !inList(existing)) actions.addItem(id!, clip.id)
-    toast(`${clip.name} → ${existing?.name ?? text}`)
-    onSaved()
+    const id = existing?.id ?? actions.createPlaylist(text)
+    const name = existing?.name ?? text
+    const put = !existing || !inList(existing) ? actions.addItem(id, clip.id) : Promise.resolve()
+    void saved(put.then(() => void toast(`${clip.name} → ${name}`)))
   }
   const plActions: PlaylistActions = useMemo(
     () => ({
