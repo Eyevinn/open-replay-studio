@@ -448,6 +448,21 @@ export const actions = {
       })
     })
   },
+  /** Set a clip's tags (#8 Tags row): shows at once; resolves when the API has stored it, rejects when it refused. */
+  setClipTags(clipId: string, tags: string[]): Promise<void> {
+    update((d) => ({ ...d, clips: d.clips.map((c) => (c.id === clipId ? { ...c, tags } : c)) }))
+    return new Promise<void>((resolve, reject) => {
+      write(async () => {
+        try {
+          await libraryApi.patchClip(clipId, { tags })
+          resolve()
+        } catch (e) {
+          reject(e)
+          throw e
+        }
+      })
+    })
+  },
   deleteMark(markId: string) {
     update((d) => ({ ...d, marks: d.marks.filter((m) => m.id !== markId) }))
     write(() => libraryApi.deleteMark(markId))
@@ -471,6 +486,10 @@ export const actions = {
     if (!data.clips.some((c) => c.id === clipId)) return
     // A playlist entry starts at 100 % (ADR-0004): not the fader's speed, and a clip has none.
     editItems(playlistId, (items) => [...items, { clipId, speed: 1 }])
+  },
+  /** Take every entry of a clip out of a playlist (#8 Playlist row). */
+  removeClipFromPlaylist(playlistId: string, clipId: string) {
+    editItems(playlistId, (items) => (items.some((i) => i.clipId === clipId) ? items.filter((i) => i.clipId !== clipId) : items))
   },
   removeItem(playlistId: string, index: number) {
     editItems(playlistId, (items) => items.filter((_, i) => i !== index))
