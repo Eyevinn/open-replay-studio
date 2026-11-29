@@ -91,7 +91,7 @@ export function CardRows({ clip, tagStore, fixed, onSaved, hooks }: { clip: Clip
   }
   const addPlaylist = (text: string) => {
     const existing = playlists.find((p) => p.name.toLowerCase() === text.toLowerCase())
-    const id = existing?.id ?? actions.createPlaylist(text)
+    const id = existing?.id ?? actions.createPlaylist(text, { autoPlay: true })
     const name = existing?.name ?? text
     const put = !existing || !inList(existing) ? actions.addItem(id, clip.id) : Promise.resolve()
     void saved(put.then(() => void toast(`${clip.name} → ${name}`)))

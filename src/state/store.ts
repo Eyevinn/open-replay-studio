@@ -483,8 +483,8 @@ export const actions = {
     write(() => libraryApi.deleteMark(markId))
   },
 
-  createPlaylist(name: string): string {
-    const playlist: Playlist = { id: libraryId('playlist'), name, items: [] }
+  createPlaylist(name: string, opts: { autoPlay?: boolean } = {}): string {
+    const playlist: Playlist = { id: libraryId('playlist'), name, items: [], ...(opts.autoPlay !== undefined ? { autoPlay: opts.autoPlay } : {}) }
     update((d) => ({ ...d, playlists: [...d.playlists, playlist] }))
     write(() => libraryApi.createPlaylist(playlist))
     return playlist.id

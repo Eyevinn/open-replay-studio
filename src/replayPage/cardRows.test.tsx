@@ -307,7 +307,7 @@ describe('Playlist row', () => {
     const input = await open()
     fireEvent.change(input, { target: { value: 'Best of' } })
     fireEvent.keyDown(input, { key: 'Enter' })
-    expect(A.createPlaylist).toHaveBeenCalledWith('Best of')
+    expect(A.createPlaylist).toHaveBeenCalledWith('Best of', { autoPlay: true })
     expect(A.addItem).toHaveBeenCalledWith('pl-Best of', 'c1')
     await vi.waitFor(() => expect(getOverlayState().toast.text).toBe('Clip 1 → Best of'))
   })
