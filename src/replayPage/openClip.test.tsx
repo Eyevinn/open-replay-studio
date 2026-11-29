@@ -347,4 +347,31 @@ describe('Play in edit mode', () => {
     await flush()
     expect(cmds(send).map((c) => c.cmd)).toEqual(['play'])
   })
+  it('Play at Out seeks to In, then plays; with no cue it cues again first', async () => {
+    const cue = { in: inst(100), out: inst(105), endAction: 'freeze' as const }
+    const { send } = setup(viewAt(104, { cue }), [], 1)
+    await open(stored[0]!)
+    send.mockClear()
+    fireEvent.click(screen.getByLabelText('Play'))
+    await flush()
+    expect(cmds(send)).toEqual([{ cmd: 'seek', to: { t: ns(100) }, speed: 0 }, { cmd: 'play', speed: 1 }])
+  })
+  it('Play in the freeze after Out starts from In and cues again when the cue is gone', async () => {
+    const { send } = setup(viewAt(104.5), [], 1)
+    await open(stored[0]!)
+    send.mockClear()
+    fireEvent.click(screen.getByLabelText('Play'))
+    await flush()
+    expect(cmds(send).map((c) => c.cmd)).toEqual(['cue', 'seek', 'play'])
+    expect(cmds(send)[1]).toEqual({ cmd: 'seek', to: { t: ns(100) }, speed: 0 })
+  })
+  it('Play just inside Out is unchanged', async () => {
+    const cue = { in: inst(100), out: inst(105), endAction: 'freeze' as const }
+    const { send } = setup(viewAt(103.9, { cue }), [], 1)
+    await open(stored[0]!)
+    send.mockClear()
+    fireEvent.click(screen.getByLabelText('Play'))
+    await flush()
+    expect(cmds(send).map((c) => c.cmd)).toEqual(['play'])
+  })
 })

@@ -72,7 +72,7 @@ export function Transport({ client, view, resumeSpeed, setResumeSpeed, marks, cl
     if (!resumeSpeed) setResumeSpeed(1)
     const play = () => send({ cmd: 'play', speed: resume })
     // Strom drops a cue when the playhead left In..Out: in edit mode it is cued again, back on the playhead, first.
-    if (clipping?.open && view.motion.cue === null) void clipping.preparePlay(view.motion.cursor?.at.t ?? null).then(play)
+    if (clipping?.open) void clipping.preparePlay(view.motion.cursor?.at.t ?? null).then(play)
     else play()
   }
   const frameMs = view.grid.outputFrameNs ? view.grid.outputFrameNs / 1e6 : FRAME_FALLBACK_MS

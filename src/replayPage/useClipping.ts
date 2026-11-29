@@ -184,10 +184,15 @@ export function useClipping(groupId: string, client: Pick<ReplayV3Client, 'send'
   const preparePlay = useCallback(
     async (playheadT: Ns | null) => {
       const c = openRef.current
-      if (!c || !opts.current.view || opts.current.view.motion.cue !== null) return
-      await cue(c.inT, c.outT, playheadT ?? c.inT)
+      const view = opts.current.view
+      if (!c || !view) return
+      // Play at or after Out (the freeze after it too) starts again from In.
+      const atOut = playheadT !== null && BigInt(playheadT) >= BigInt(c.outT)
+      const target = atOut ? c.inT : (playheadT ?? c.inT)
+      if (view.motion.cue === null) await cue(c.inT, c.outT, target)
+      else if (atOut) await send({ cmd: 'seek', to: { t: c.inT }, speed: 0 })
     },
-    [cue],
+    [cue, send],
   )
 
   // Playing forward into live ends the edit. Only a change to live while open counts: opening from live starts live.
