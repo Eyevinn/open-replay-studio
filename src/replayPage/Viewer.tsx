@@ -65,9 +65,9 @@ export interface ViewerProps {
   marks?: MarksCtl
   /** Mark In, Mark Out and the clips (#7). */
   clipping?: ClippingCtl
-  /** What the timeline and transport follow: the active screen's player (#41). Without it they follow `client` and `view`. */
   /** The screens (`#viewer`) are hidden (#46); the timeline and transport stay. */
   hideScreens?: boolean
+  /** What the timeline and transport follow: the active screen's player (#41). Without it they follow `client` and `view`. */
   driven?: { client: Pick<ReplayV3Client, 'send'>; view: ReplayView; resumeSpeed: number; setResumeSpeed: (factor: number) => void; marks?: MarksCtl; clipping?: ClippingCtl }
 }
 
@@ -194,50 +194,50 @@ export function Viewer({ client, view, programUrl, previewUrl = null, mode = 'pg
   return (
     <>
       {!hideScreens && (
-      <div className={`rp-viewer${mode === 'both' ? ' both' : ''}`} id="viewer" data-view={mode}>
-        <div className="rp-vleft">
-          <div className="rp-mtr" data-source={active}>
-            <div className="bars">
-              <div>
-                <span>L</span>
-                <i>
-                  <b data-meter="L" style={{ height: 0 }} />
-                </i>
+        <div className={`rp-viewer${mode === 'both' ? ' both' : ''}`} id="viewer" data-view={mode}>
+          <div className="rp-vleft">
+            <div className="rp-mtr" data-source={active}>
+              <div className="bars">
+                <div>
+                  <span>L</span>
+                  <i>
+                    <b data-meter="L" style={{ height: 0 }} />
+                  </i>
+                </div>
+                <div>
+                  <span>R</span>
+                  <i>
+                    <b data-meter="R" style={{ height: 0 }} />
+                  </i>
+                </div>
               </div>
-              <div>
-                <span>R</span>
-                <i>
-                  <b data-meter="R" style={{ height: 0 }} />
-                </i>
+              <div className="scale">
+                {[0, -6, -12, -18, -24, -30, -36, -40].map((n) => (
+                  <span key={n}>{n}</span>
+                ))}
               </div>
             </div>
-            <div className="scale">
-              {[0, -6, -12, -18, -24, -30, -36, -40].map((n) => (
-                <span key={n}>{n}</span>
-              ))}
+            <div className="rp-ljud">
+              <RpIcon name="vol" />
+              <button type="button" role="switch" aria-checked={prefs.on} aria-label="Sound" className={`sw${prefs.on ? ' on' : ''}`} title="Sound on/off" onClick={toggleSound} />
+            </div>
+            <div className="rp-vol">
+              <RpIcon name="hp" />
+              <input
+                type="range"
+                aria-label="Headphone volume"
+                min={MIN_VOLUME_DB}
+                max={MAX_VOLUME_DB}
+                step={1}
+                value={prefs.volumeDb}
+                title={`Headphones ${prefs.volumeDb} dB`}
+                onChange={(e) => setVolume(Number(e.target.value))}
+              />
             </div>
           </div>
-          <div className="rp-ljud">
-            <RpIcon name="vol" />
-            <button type="button" role="switch" aria-checked={prefs.on} aria-label="Sound" className={`sw${prefs.on ? ' on' : ''}`} title="Sound on/off" onClick={toggleSound} />
-          </div>
-          <div className="rp-vol">
-            <RpIcon name="hp" />
-            <input
-              type="range"
-              aria-label="Headphone volume"
-              min={MIN_VOLUME_DB}
-              max={MAX_VOLUME_DB}
-              step={1}
-              value={prefs.volumeDb}
-              title={`Headphones ${prefs.volumeDb} dB`}
-              onChange={(e) => setVolume(Number(e.target.value))}
-            />
-          </div>
+          {mode !== 'pgm' && screen('prv')}
+          {mode !== 'prv' && screen('pgm')}
         </div>
-        {mode !== 'pgm' && screen('prv')}
-        {mode !== 'prv' && screen('pgm')}
-      </div>
       )}
       <Timeline client={ctl.client} view={ctl.view} clip={clipWindow} marks={ctl.marks} clipping={ctl.clipping} />
       <Transport client={ctl.client} view={ctl.view} resumeSpeed={ctl.resumeSpeed} setResumeSpeed={ctl.setResumeSpeed} marks={ctl.marks} clipping={ctl.clipping} />

@@ -55,5 +55,6 @@ export function gridFor(shown: Pick<Shown, 'clip' | 'cameras' | 'library' | 'out
 
 /** The grid as CSS custom properties on `main`; replayPage.css reads them above the phone width only. */
 export function gridVars(g: PageGrid): Record<string, string> {
-  return { '--rp-cols': g.columns, '--rp-rows': g.rows, '--rp-areas': g.areas.map((a) => `"${a}"`).join(' ') }
+  const cols = g.columns.replace(/[\d.]+fr/g, (t) => `minmax(0,${t})`)
+  return { '--rp-cols': cols, '--rp-rows': g.rows, '--rp-areas': g.areas.map((a) => `"${a}"`).join(' ') }
 }

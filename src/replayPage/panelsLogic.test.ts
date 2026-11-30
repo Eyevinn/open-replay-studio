@@ -41,7 +41,14 @@ describe('gridFor: every case of the table in #46', () => {
     expect(grid('library', 'clip', 'cameras')).toEqual({ areas: ['top ut'], columns: '1.58fr 1fr', rows: '1fr' })
   })
   it('as custom properties for main', () => {
-    expect(gridVars(grid('clip'))).toEqual({ '--rp-cols': '1.58fr 1fr', '--rp-rows': 'auto 1fr', '--rp-areas': '"top pl" "ang ut"' })
+    expect(gridVars(grid('clip'))).toEqual({ '--rp-cols': 'minmax(0,1.58fr) minmax(0,1fr)', '--rp-rows': 'auto 1fr', '--rp-areas': '"top pl" "ang ut"' })
+  })
+  it('the default page keeps minmax(0, fr) tracks', () => {
+    expect(gridVars(gridFor(allShown(), speedColumnFor(allShown())))['--rp-cols']).toBe('minmax(0,1.58fr) minmax(0,1fr)')
+  })
+  it('wraps only fr tracks, not 98px', () => {
+    const g = { areas: ['a b'], columns: '98px 1fr', rows: '1fr' }
+    expect(gridVars(g)['--rp-cols']).toBe('98px minmax(0,1fr)')
   })
 })
 
