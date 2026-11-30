@@ -4,6 +4,9 @@ import { ReplayPage } from './ReplayPage'
 import { resetOverlays } from './overlays/overlayStore'
 import { fakeReplayClient, makeView } from './testView'
 import type { ReplayView } from '../lib/replayV3/types'
+import type { Clip, Mark } from '../model'
+import type { ClippingCtl } from './useClipping'
+import type { MarksCtl } from './useMarks'
 
 vi.mock('../components/WhepVideo', () => ({ WhepVideo: () => <div /> }))
 
@@ -35,11 +38,11 @@ afterEach(() => {
 })
 
 /** PGM plays at 100 %, clip player B is paused at 0 %. */
-function setup({ prvClip = true, mode = 'both' }: { prvClip?: boolean; mode?: string } = {}) {
+function setup({ prvClip = true, mode = 'both', extra = {} }: { prvClip?: boolean; mode?: string; extra?: object } = {}) {
   localStorage.setItem('rp.viewMode', mode)
   const pgm = fakeReplayClient(viewOf(1))
   const b = fakeReplayClient(viewOf(0, 900))
-  const out = render(<ReplayPage title="G" client={pgm.client} clientB={b.client} prvClip={prvClip} programUrl="p" previewUrl="v" />)
+  const out = render(<ReplayPage title="G" client={pgm.client} clientB={b.client} prvClip={prvClip} {...extra} programUrl="p" previewUrl="v" />)
   const vid = (id: 'vid' | 'vid2') => out.container.querySelector<HTMLElement>(`#${id}`)!
   // The fader is a new element after a switch of the active screen, so it is looked up each time.
   const fader = () => {
@@ -181,5 +184,100 @@ describe('PRV active on a camera (no clip on PRV)', () => {
     key(' ')
     expect(m.pgm.send).toHaveBeenCalledWith({ cmd: 'pause' })
     none(m.b)
+  })
+})
+
+const clipOf: Clip = { id: 'clip:1', groupId: 'g1', number: 1, name: 'Clip 1', streamId: 'cam-2', inT: ns(1700), outT: ns(1760), at: 0, durationMs: 60_000, tags: [] }
+const markOf: Mark & { n: number } = { id: 'mark:1', groupId: 'g1', t: ns(1750), at: 0, n: 1 }
+
+/** The page's clip edit and marks, as spies: a clip is open on PGM, and the saved clips are drawn as bars. */
+function ctls(open: Clip | null = clipOf, markAt = 1750) {
+  const clipping: ClippingCtl = {
+    inT: null, outT: null, clips: [clipOf], open,
+    markIn: vi.fn(), markOut: vi.fn(), openClip: vi.fn(() => Promise.resolve()), closeClip: vi.fn(), leave: vi.fn(), gotoMark: vi.fn(), trim: vi.fn(), preparePlay: vi.fn(() => Promise.resolve()),
+  }
+  const marks: MarksCtl = { marks: [{ ...markOf, t: ns(markAt) }], drop: vi.fn(), step: vi.fn(), goto: vi.fn(), remove: vi.fn() }
+  const clip = { name: 'Clip 1', lengthMs: 60_000 }
+  return { clipping, marks, extra: { clipping, marks, clip } }
+}
+const touched = (c: ClippingCtl) => [c.markIn, c.markOut, c.openClip, c.closeClip, c.leave, c.gotoMark, c.trim].forEach((f) => expect(f).not.toHaveBeenCalled())
+
+describe('PRV active: nothing reaches PGM or its clip (part A)', () => {
+  it('a clip-bar click opens nothing and sends nothing; there is no clip bar to click', () => {
+    const c = ctls(null)
+    const m = setup({ prvClip: false, extra: c.extra })
+    m.prv()
+    expect(m.container.querySelector('.cb')).toBeNull()
+    touched(c.clipping)
+    none(m.pgm, m.b)
+  })
+  it('control: with PGM active the clip bar opens the clip', () => {
+    const c = ctls(null)
+    const m = setup({ extra: c.extra })
+    fireEvent.pointerDown(m.container.querySelector('.cb')!, { button: 0, pointerId: 1 })
+    expect(c.clipping.openClip).toHaveBeenCalledWith(clipOf)
+  })
+  it('I and O with a clip open on PGM do nothing', () => {
+    const c = ctls()
+    const m = setup({ extra: c.extra })
+    m.prv()
+    key('i')
+    key('o')
+    fireEvent.click(m.container.querySelector('#markIn')!)
+    fireEvent.click(m.container.querySelector('#markOut')!)
+    touched(c.clipping)
+    none(m.pgm)
+  })
+  it('M drops a group mark only, and sends nothing to PGM', () => {
+    const c = ctls()
+    const m = setup({ extra: c.extra })
+    m.prv()
+    key('m')
+    expect(c.marks.drop).toHaveBeenCalledTimes(1)
+    touched(c.clipping)
+    none(m.pgm)
+  })
+  it('[ and ] go by PRV, on a camera nothing is sent, and the group mark steps are not PGM\'s', () => {
+    const c = ctls()
+    const m = setup({ prvClip: false, extra: c.extra })
+    m.prv()
+    key('[', { code: 'BracketLeft' })
+    key(']', { code: 'BracketRight' })
+    expect(c.marks.step).not.toHaveBeenCalled()
+    none(m.pgm, m.b)
+  })
+  it('[ and ] with a clip on PRV seek B only', () => {
+    const c = ctls()
+    const m = setup({ extra: c.extra })
+    m.prv()
+    key(']', { code: 'BracketRight' })
+    expect(cmds(m.b)).toEqual(['seek'])
+    none(m.pgm)
+  })
+  it('Esc and the clip tag x do not pause PGM or close its clip', () => {
+    const c = ctls()
+    const m = setup({ extra: c.extra })
+    m.prv()
+    key('Escape')
+    const x = m.container.querySelector('button[aria-label="Close the clip"]')
+    if (x) fireEvent.click(x)
+    touched(c.clipping)
+    none(m.pgm)
+  })
+  it('a mark-bar click goes to PRV only: nothing on a camera, B with a clip', () => {
+    const c = ctls()
+    const m = setup({ prvClip: false, extra: c.extra })
+    m.prv()
+    fireEvent.pointerDown(m.container.querySelector('.mk')!, { button: 0, pointerId: 1 })
+    none(m.pgm, m.b)
+    expect(c.marks.goto).not.toHaveBeenCalled()
+  })
+  it('a mark-bar click with a clip on PRV seeks B only', () => {
+    const c = ctls(clipOf, 890) // B's playhead is at 900 s
+    const m = setup({ extra: c.extra })
+    m.prv()
+    fireEvent.pointerDown(m.container.querySelector('.mk')!, { button: 0, pointerId: 1 })
+    expect(cmds(m.b)).toEqual(['seek'])
+    none(m.pgm)
   })
 })

@@ -80,6 +80,7 @@ export function Viewer({ client, view, programUrl, previewUrl = null, mode = 'pg
   usePageKeys({
     escape: () => {
       if (!clip) return false
+      if (active === 'prv') return undefined // PGM is on air: Esc never reaches it from PRV
       if (open && clipping) clipping.closeClip('esc')
       else {
         pause()
@@ -134,7 +135,7 @@ export function Viewer({ client, view, programUrl, previewUrl = null, mode = 'pg
           <span className="rp-ctx">
             <span>{clipText}</span>
             {!playlist && (
-              <button type="button" title="Close the clip and stay on this frame (Esc)" aria-label="Close the clip" onClick={() => (open && clipping ? clipping.closeClip('x') : pause())}>
+              <button type="button" title="Close the clip and stay on this frame (Esc)" aria-label="Close the clip" onClick={() => active === 'prv' || (open && clipping ? clipping.closeClip('x') : pause())}>
                 ×
               </button>
             )}

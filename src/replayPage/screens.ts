@@ -86,10 +86,11 @@ export function marksFor(d: Driven, marks: MarksCtl | undefined): MarksCtl | und
 }
 
 /**
- * The clip edit the transport and timeline get while `d` is active. An open clip is PGM's, so for PRV none is open
- * and leaving, trimming and re-cueing do nothing here.
+ * The clip edit the transport and timeline get while `d` is active. An open clip is PGM's, so for PRV none is open,
+ * no clip bars are drawn (loading a clip into PRV is #42) and opening, marking In / Out, leaving, trimming and
+ * re-cueing do nothing here. Per-screen Mark In / Out is a later part of #41.
  */
 export function clippingFor(d: Driven, clipping: ClippingCtl | undefined): ClippingCtl | undefined {
   if (!clipping || d.screen === 'pgm') return clipping
-  return { ...clipping, open: null, leave: () => {}, gotoMark: () => {}, trim: () => {}, preparePlay: () => Promise.resolve() }
+  return { ...clipping, open: null, clips: [], markIn: () => {}, markOut: () => {}, openClip: () => Promise.resolve(), closeClip: () => {}, leave: () => {}, gotoMark: () => {}, trim: () => {}, preparePlay: () => Promise.resolve() }
 }
