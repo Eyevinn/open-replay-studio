@@ -119,7 +119,7 @@ function V3Page({ groupId, title, panel, status, onStatus }: { groupId: string; 
         onSaved: (c) => cardRef.current?.saved(c),
       }}
       take={{ groupId, program: mixer.program, preview: mixer.preview, onMixer: (m) => setMixer({ ...m, previewCamera: null }) }}
-      angles={{ groupId, sources: status.sources, program: mixer.program, onProgram: (program) => setMixer({ ...mixer, program }), preview: previewCamera ?? mixer.preview, prvOnClipPlayer: prvPlayer !== null, onPreview: (index, player) => { const input = status.clipPlayers.find((p) => p.player === player)?.index ?? prvInput; setMixer(prvPlayer !== null && input !== null ? { ...mixer, preview: input, previewCamera: index } : { ...mixer, preview: index }) } }}
+      angles={{ groupId, sources: status.sources, streamIdOf: (i) => cameras[i]?.flowId ?? null, indexOfStream: (id) => { const i = cameras.findIndex((c) => c.flowId === id); return i < 0 ? null : i }, program: mixer.program, onProgram: (program) => setMixer({ ...mixer, program }), preview: previewCamera ?? mixer.preview, prvOnClipPlayer: prvPlayer !== null, onPreview: (index, player) => { const input = status.clipPlayers.find((p) => p.player === player)?.index ?? prvInput; setMixer(prvPlayer !== null && input !== null ? { ...mixer, preview: input, previewCamera: index } : { ...mixer, preview: index }) } }}
     />
   )
 }

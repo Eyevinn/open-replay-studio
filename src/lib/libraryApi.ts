@@ -73,7 +73,7 @@ export const libraryApi = {
 
   /** Answers with the clip as the server holds it, which has the clip's `number`. */
   createClip: (c: Clip) => api<ClipDoc>('/clips', { method: 'POST', json: clipToApi(c) }),
-  patchClip: (id: string, patch: { name?: string; tags?: string[]; inT?: string; outT?: string; streamId?: string }) =>
+  patchClip: (id: string, patch: { name?: string; tags?: string[]; inT?: string; outT?: string; streamId?: string; cameraKey?: string }) =>
     api<ClipDoc>(`/clips/${encodeURIComponent(id)}`, { method: 'PATCH', json: patch }),
   deleteClip: (id: string) => del(`/clips/${encodeURIComponent(id)}`),
 

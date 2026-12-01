@@ -343,6 +343,17 @@ export const actions = {
     write(() => libraryApi.patchClip(clipId, patch))
   },
   /**
+   * Change a clip's own camera (#57): shows at once, then the API is told (`streamId`, and the camera's key when this replay knows it).
+   * A clip that is still pending is patched after the server has made it (the writes go in order).
+   */
+  setClipCamera(clipId: string, streamId: string) {
+    const cur = data.clips.find((c) => c.id === clipId)
+    if (!cur || cur.streamId === streamId) return
+    const cameraKey = cameraKeys.get(cur.groupId)?.get(streamId)
+    update((d) => ({ ...d, clips: d.clips.map((c) => (c.id === clipId ? { ...c, streamId, ...(cameraKey ? { cameraKey } : {}) } : c)) }))
+    write(() => libraryApi.patchClip(clipId, { streamId, ...(cameraKey ? { cameraKey } : {}) }))
+  },
+  /**
    * Rename a clip (#8): shows at once; the promise resolves when the API has stored it and rejects when it refused
    * (the library is read again then, which puts the old name back).
    */
@@ -426,6 +437,10 @@ export const actions = {
       next.splice(from < target ? target - 1 : target, 0, it!)
       return next
     })
+  },
+  /** The camera one entry plays from (#57); the clip itself is unchanged. Applies from the entry's next play. */
+  setItemCamera(playlistId: string, index: number, streamId: string) {
+    editItems(playlistId, (items) => (items[index] && items[index]!.streamId !== streamId ? items.map((it, i) => (i === index ? { ...it, streamId } : it)) : items))
   },
   /** Track 1 to 4 (`track` 0 to 3) of one entry. */
   setItemTrack(playlistId: string, index: number, track: number, on: boolean) {
