@@ -9,7 +9,7 @@ import { api } from './api'
  */
 
 interface MarkDoc { id: string; groupId: string; t: string; utcMs?: number }
-interface ClipDoc { id: string; groupId: string; number: number; name: string; streamId: string; cameraKey?: string; inT: string; outT: string; utcMs?: number; tags?: string[] }
+interface ClipDoc { id: string; groupId: string; number: number; name: string; streamId: string; cameraKey?: string; inT: string; outT: string; utcMs?: number; tags?: string[]; createdAt?: string }
 interface PlaylistDoc { id: string; name: string; groupId: string; items: { clipId: string; streamId?: string; speed?: number; audioTracks?: AudioTracks }[]; autoPlay?: boolean; endAction?: Playlist['endAction'] }
 
 /** TAI runs ahead of UTC by this much (leap seconds). Only used to show a time for an item the API holds no wall clock for. */
@@ -34,6 +34,7 @@ const clipFromApi = (d: ClipDoc): Clip => {
     inT, outT, at: d.utcMs ?? approxUtcMs(inT),
     durationMs: Number((BigInt(outT) - BigInt(inT)) / 1_000_000n),
     tags: d.tags ?? [],
+    ...(d.createdAt ? { createdAt: d.createdAt } : {}),
   }
 }
 
